@@ -494,7 +494,7 @@
   }
   .dash-header {
     background: var(--ink);
-    padding: 32px 24px 48px;
+    padding: 20px 24px 32px;
     position: relative;
     overflow: hidden;
   }
@@ -529,7 +529,7 @@
   }
   .dash-body {
     padding: 0 20px;
-    margin-top: -24px;
+    margin-top: -16px;
     flex: 1;
     overflow-y: auto;
     padding-bottom: 100px;
@@ -845,8 +845,9 @@
     font-weight: 500;
     z-index: 1000;
     transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    white-space: nowrap;
-    max-width: 320px;
+    white-space: normal;
+    width: max-content;
+    max-width: min(320px, calc(100vw - 48px));
     text-align: center;
     box-shadow: var(--shadow-lg);
   }
