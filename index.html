@@ -1,0 +1,2743 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Diário de Classe</title>
+<link rel="manifest" href="#" />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F0E8;
+    --surface: #FFFDF7;
+    --surface2: #EDE8DC;
+    --ink: #1A1610;
+    --ink2: #4A4438;
+    --ink3: #8A8070;
+    --accent: #C4500A;
+    --accent2: #E87A3A;
+    --accent3: #F0A060;
+    --green: #2D7A5A;
+    --green-light: #E8F5EE;
+    --red: #C43A2A;
+    --red-light: #FAE8E6;
+    --yellow: #D4A020;
+    --yellow-light: #FDF5E0;
+    --blue: #2A5FA0;
+    --blue-light: #E6EFF8;
+    --border: #D8D0C0;
+    --shadow: 0 2px 12px rgba(26,22,16,0.08);
+    --shadow-lg: 0 8px 32px rgba(26,22,16,0.12);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --font-display: 'Fraunces', serif;
+    --font-body: 'DM Sans', sans-serif;
+    --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== SCREENS ===== */
+  .screen {
+    display: none;
+    min-height: 100vh;
+    flex-direction: column;
+  }
+  .screen.active { display: flex; }
+
+  /* ===== SCROLLABLE CONTENT ===== */
+  .scroll-content {
+    flex: 1;
+    overflow-y: auto;
+    padding-bottom: 100px;
+  }
+
+  /* ===== LOGIN ===== */
+  #screen-login {
+    background: var(--ink);
+    align-items: center;
+    justify-content: center;
+    padding: 32px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  #screen-login::before {
+    content: '';
+    position: absolute;
+    top: -120px; right: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+    opacity: 0.3;
+  }
+  #screen-login::after {
+    content: '';
+    position: absolute;
+    bottom: -100px; left: -60px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, var(--accent3) 0%, transparent 70%);
+    opacity: 0.2;
+  }
+  .login-card {
+    background: var(--surface);
+    border-radius: 24px;
+    padding: 40px 32px;
+    width: 100%;
+    max-width: 400px;
+    position: relative;
+    z-index: 1;
+    box-shadow: var(--shadow-lg);
+  }
+  .login-logo {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .login-logo span { font-size: 32px; }
+  .login-subtitle {
+    font-size: 14px;
+    color: var(--ink3);
+    margin-bottom: 32px;
+    font-style: italic;
+    font-family: var(--font-display);
+  }
+  .login-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 4px;
+    margin-bottom: 24px;
+  }
+  .login-tab {
+    flex: 1;
+    padding: 8px;
+    border: none;
+    background: transparent;
+    border-radius: 8px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink3);
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .login-tab.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+  }
+
+  /* ===== FORM ELEMENTS ===== */
+  .field {
+    margin-bottom: 16px;
+  }
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink2);
+    margin-bottom: 6px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  .field input, .field textarea, .field select {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-body);
+    font-size: 15px;
+    color: var(--ink);
+    background: var(--surface);
+    outline: none;
+    transition: var(--transition);
+  }
+  .field input:focus, .field textarea:focus, .field select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(196,80,10,0.1);
+  }
+  .field textarea { resize: vertical; min-height: 80px; }
+
+  /* ===== BUTTONS ===== */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 24px;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    text-decoration: none;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+    width: 100%;
+  }
+  .btn-primary:hover { background: #A83F08; transform: translateY(-1px); }
+  .btn-secondary {
+    background: var(--surface2);
+    color: var(--ink2);
+  }
+  .btn-secondary:hover { background: var(--border); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--accent);
+    border: 2px solid var(--accent);
+  }
+  .btn-ghost:hover { background: rgba(196,80,10,0.06); }
+  .btn-full { width: 100%; }
+  .btn-green { background: var(--green); color: white; }
+  .btn-green:hover { background: #236046; transform: translateY(-1px); }
+  .btn-danger { background: var(--red); color: white; }
+  .btn-sm { padding: 8px 14px; font-size: 13px; border-radius: 8px; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+
+  /* ===== ONBOARDING ===== */
+  .onboard-header {
+    background: var(--surface);
+    padding: 24px 24px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .onboard-steps {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 20px;
+  }
+  .onboard-step {
+    flex: 1;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--border);
+    transition: var(--transition);
+  }
+  .onboard-step.done { background: var(--accent); }
+  .onboard-step.active { background: var(--accent3); }
+  .onboard-title {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+  .onboard-desc {
+    font-size: 14px;
+    color: var(--ink3);
+    margin-bottom: 20px;
+    font-family: var(--font-display);
+    font-style: italic;
+  }
+  .onboard-body {
+    padding: 24px;
+    flex: 1;
+    overflow-y: auto;
+    padding-bottom: 100px;
+  }
+  .onboard-footer {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 16px 24px;
+    z-index: 100;
+  }
+
+  /* ===== CHIP INPUT ===== */
+  .chip-input-wrap {
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px;
+    background: var(--surface);
+    min-height: 52px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: flex-start;
+    cursor: text;
+    transition: var(--transition);
+  }
+  .chip-input-wrap:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(196,80,10,0.1);
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--accent);
+    color: white;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .chip-remove {
+    background: none;
+    border: none;
+    color: white;
+    cursor: pointer;
+    padding: 0;
+    font-size: 16px;
+    line-height: 1;
+    opacity: 0.8;
+  }
+  .chip-remove:hover { opacity: 1; }
+  .chip-text-input {
+    border: none;
+    outline: none;
+    font-family: var(--font-body);
+    font-size: 15px;
+    color: var(--ink);
+    background: transparent;
+    flex: 1;
+    min-width: 120px;
+    padding: 4px 6px;
+  }
+
+  /* ===== TURMAS ===== */
+  .turma-card {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+    transition: var(--transition);
+  }
+  .turma-card:hover { border-color: var(--accent3); }
+  .turma-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .turma-color {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .turma-name-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--ink);
+    background: transparent;
+    border-bottom: 2px solid var(--border);
+    padding: 4px 0;
+    transition: var(--transition);
+  }
+  .turma-name-input:focus { border-color: var(--accent); }
+  .turma-remove-btn {
+    background: none;
+    border: none;
+    color: var(--ink3);
+    cursor: pointer;
+    font-size: 20px;
+    padding: 4px;
+    border-radius: 6px;
+    transition: var(--transition);
+  }
+  .turma-remove-btn:hover { color: var(--red); background: var(--red-light); }
+
+  /* ===== SCHEDULE BUILDER ===== */
+  .schedule-turma {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .schedule-turma-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+  .schedule-turma-dot {
+    width: 14px; height: 14px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .schedule-turma-name {
+    font-weight: 600;
+    font-size: 16px;
+    flex: 1;
+  }
+  .schedule-expand-icon {
+    color: var(--ink3);
+    font-size: 18px;
+    transition: var(--transition);
+  }
+  .schedule-turma.open .schedule-expand-icon { transform: rotate(180deg); }
+  .schedule-turma-body {
+    display: none;
+    padding: 16px;
+  }
+  .schedule-turma.open .schedule-turma-body { display: block; }
+  .day-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--border);
+  }
+  .day-row:last-child { border-bottom: none; }
+  .day-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink2);
+    width: 36px;
+    flex-shrink: 0;
+    padding-top: 8px;
+    letter-spacing: 0.03em;
+  }
+  .day-subjects {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .day-subject-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--accent);
+    color: white;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .day-subject-chip button {
+    background: none;
+    border: none;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+    opacity: 0.8;
+    padding: 0;
+    line-height: 1;
+  }
+  .day-add-btn {
+    background: var(--surface2);
+    border: 2px dashed var(--border);
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 12px;
+    color: var(--ink3);
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: var(--transition);
+  }
+  .day-add-btn:hover { border-color: var(--accent3); color: var(--accent); background: rgba(196,80,10,0.04); }
+
+  /* ===== TOP BAR ===== */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .topbar-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 600;
+    flex: 1;
+  }
+  .topbar-back {
+    background: none;
+    border: none;
+    font-size: 22px;
+    cursor: pointer;
+    color: var(--ink2);
+    padding: 4px;
+    border-radius: 8px;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+  }
+  .topbar-back:hover { background: var(--surface2); color: var(--ink); }
+
+  /* ===== DASHBOARD ===== */
+  #screen-dashboard {
+    background: var(--bg);
+  }
+  .dash-header {
+    background: var(--ink);
+    padding: 32px 24px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  .dash-header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -40px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+    opacity: 0.4;
+  }
+  .dash-greeting {
+    font-family: var(--font-display);
+    font-size: 13px;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 4px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .dash-name {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 4px;
+  }
+  .dash-date {
+    font-size: 14px;
+    color: rgba(255,255,255,0.5);
+    font-family: var(--font-display);
+    font-style: italic;
+  }
+  .dash-body {
+    padding: 0 20px;
+    margin-top: -24px;
+    flex: 1;
+    overflow-y: auto;
+    padding-bottom: 100px;
+  }
+  .dash-section-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink3);
+    margin: 20px 0 10px;
+  }
+
+  /* ===== STATUS CARD ===== */
+  .status-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 12px;
+  }
+  .status-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .status-row:last-child { border-bottom: none; }
+  .status-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .status-dot.done { background: var(--green); }
+  .status-dot.pending { background: var(--yellow); box-shadow: 0 0 0 4px rgba(212,160,32,0.2); }
+  .status-dot.none { background: var(--border); }
+  .status-info { flex: 1; }
+  .status-subject { font-weight: 600; font-size: 14px; }
+  .status-class { font-size: 12px; color: var(--ink3); }
+  .status-tag {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 20px;
+  }
+  .status-tag.done { background: var(--green-light); color: var(--green); }
+  .status-tag.pending { background: var(--yellow-light); color: var(--yellow); }
+  .status-tag.none { background: var(--surface2); color: var(--ink3); }
+
+  /* ===== CLASS CARDS ===== */
+  .aula-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    margin-bottom: 10px;
+    display: flex;
+    cursor: pointer;
+    transition: var(--transition);
+    border: 2px solid transparent;
+  }
+  .aula-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--accent3);
+  }
+  .aula-card-accent {
+    width: 6px;
+    flex-shrink: 0;
+  }
+  .aula-card-body {
+    padding: 14px 16px;
+    flex: 1;
+  }
+  .aula-card-title {
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 2px;
+  }
+  .aula-card-sub {
+    font-size: 12px;
+    color: var(--ink3);
+  }
+  .aula-card-status {
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+  }
+  .aula-card-status-icon {
+    font-size: 22px;
+  }
+
+  /* ===== DISCIPLINAS GRID ===== */
+  .disciplinas-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .disciplina-chip {
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .disciplina-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  /* ===== BOTTOM NAV ===== */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    z-index: 100;
+    padding: 0 0 env(safe-area-inset-bottom);
+  }
+  .nav-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 8px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: var(--ink3);
+    font-family: var(--font-body);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    gap: 4px;
+    transition: var(--transition);
+  }
+  .nav-btn.active { color: var(--accent); }
+  .nav-btn:hover { color: var(--accent2); }
+  .nav-icon { font-size: 22px; }
+
+  /* ===== CHAMADA ===== */
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-bottom: 16px;
+  }
+  .cal-day-header {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink3);
+    padding: 4px 0;
+    letter-spacing: 0.04em;
+  }
+  .cal-day {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+    color: var(--ink2);
+    position: relative;
+  }
+  .cal-day:hover { background: var(--surface2); }
+  .cal-day.other-month { color: var(--border); cursor: default; }
+  .cal-day.other-month:hover { background: none; }
+  .cal-day.today { font-weight: 700; color: var(--accent); }
+  .cal-day.today::after {
+    content: '';
+    position: absolute;
+    bottom: 3px;
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .cal-day.selected {
+    background: var(--accent);
+    color: white;
+    font-weight: 700;
+  }
+  .cal-day.selected::after { display: none; }
+  .cal-day.has-attendance::before {
+    content: '';
+    position: absolute;
+    top: 3px;
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--green);
+  }
+  .cal-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .cal-nav-btn {
+    background: var(--surface2);
+    border: none;
+    border-radius: 8px;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--ink2);
+    transition: var(--transition);
+  }
+  .cal-nav-btn:hover { background: var(--border); }
+  .cal-month-label {
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 600;
+    text-transform: capitalize;
+  }
+
+  /* ===== ALUNOS LIST ===== */
+  .aluno-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    transition: var(--transition);
+  }
+  .aluno-row:last-child { border-bottom: none; }
+  .aluno-avatar {
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 700;
+    flex-shrink: 0;
+    color: white;
+  }
+  .aluno-name {
+    flex: 1;
+    font-weight: 500;
+    font-size: 15px;
+  }
+  .aluno-num {
+    font-size: 11px;
+    color: var(--ink3);
+  }
+  .presence-toggle {
+    display: flex;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 2px solid var(--border);
+  }
+  .presence-btn {
+    padding: 6px 10px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 700;
+    transition: var(--transition);
+    font-family: var(--font-body);
+  }
+  .presence-btn.p-btn { color: var(--green); }
+  .presence-btn.f-btn { color: var(--red); }
+  .presence-btn.j-btn { color: var(--yellow); }
+  .presence-btn.active.p-btn { background: var(--green); color: white; }
+  .presence-btn.active.f-btn { background: var(--red); color: white; }
+  .presence-btn.active.j-btn { background: var(--yellow); color: white; }
+
+  /* ===== ALUNOS MANAGER ===== */
+  .alunos-add-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .alunos-add-row input {
+    flex: 1;
+    padding: 10px 14px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-body);
+    font-size: 14px;
+    outline: none;
+    transition: var(--transition);
+    background: var(--surface);
+  }
+  .alunos-add-row input:focus { border-color: var(--accent); }
+
+  /* ===== NOTIFICATION TOAST ===== */
+  .toast {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--ink);
+    color: white;
+    padding: 14px 20px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 500;
+    z-index: 1000;
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    white-space: nowrap;
+    max-width: 320px;
+    text-align: center;
+    box-shadow: var(--shadow-lg);
+  }
+  .toast.visible { transform: translateX(-50%) translateY(0); }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(26,22,16,0.6);
+    z-index: 200;
+    align-items: flex-end;
+    justify-content: center;
+    backdrop-filter: blur(2px);
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-sheet {
+    background: var(--surface);
+    border-radius: 24px 24px 0 0;
+    padding: 24px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .modal-handle {
+    width: 40px; height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin: -8px auto 20px;
+  }
+  .modal-title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+
+  /* ===== CONFIG SCREEN ===== */
+  .config-section {
+    background: var(--surface);
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .config-section-title {
+    padding: 14px 18px;
+    font-weight: 700;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink3);
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+  .config-row {
+    display: flex;
+    align-items: center;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .config-row:last-child { border-bottom: none; }
+  .config-row:hover { background: var(--surface2); }
+  .config-row-icon { font-size: 20px; margin-right: 14px; }
+  .config-row-text { flex: 1; }
+  .config-row-label { font-weight: 500; font-size: 15px; }
+  .config-row-desc { font-size: 12px; color: var(--ink3); }
+  .config-row-arrow { color: var(--ink3); }
+
+  /* ===== RELATÓRIO ===== */
+  .relatorio-stat {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    margin-bottom: 8px;
+    box-shadow: var(--shadow);
+  }
+  .relatorio-stat-val {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 700;
+    min-width: 60px;
+  }
+  .relatorio-stat-info {}
+  .relatorio-stat-label { font-weight: 600; font-size: 14px; }
+  .relatorio-stat-sub { font-size: 12px; color: var(--ink3); }
+
+  /* Progress bar */
+  .progress-bar {
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--green);
+    transition: width 0.6s ease;
+  }
+
+  /* ===== EMPTY STATE ===== */
+  .empty-state {
+    text-align: center;
+    padding: 40px 24px;
+    color: var(--ink3);
+  }
+  .empty-state-icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-state-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink2);
+    margin-bottom: 6px;
+  }
+  .empty-state-desc { font-size: 14px; margin-bottom: 20px; }
+
+  /* ===== CSV IMPORT ===== */
+  .drop-zone {
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    text-align: center;
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+  }
+  .drop-zone:hover, .drop-zone.drag-over {
+    border-color: var(--accent);
+    background: rgba(196,80,10,0.04);
+  }
+  .drop-zone input[type=file] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .drop-zone-icon { font-size: 36px; margin-bottom: 8px; }
+  .drop-zone-text { font-size: 14px; color: var(--ink3); }
+  .drop-zone-text strong { color: var(--accent); }
+
+  /* ===== CONTENT SUGGESTIONS ===== */
+  .suggestions-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .suggestion-chip {
+    background: var(--blue-light);
+    color: var(--blue);
+    border: none;
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: var(--transition);
+  }
+  .suggestion-chip:hover { background: var(--blue); color: white; }
+
+  /* ===== TURMA SELECT ===== */
+  .turma-select-card {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .turma-select-card:hover {
+    border-color: var(--accent3);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow);
+  }
+  .turma-select-dot {
+    width: 16px; height: 16px;
+    border-radius: 5px;
+    flex-shrink: 0;
+  }
+
+  /* DIVIDERS */
+  hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+
+  /* UTILITY */
+  .text-center { text-align: center; }
+  .text-sm { font-size: 13px; }
+  .text-muted { color: var(--ink3); }
+  .mt-8 { margin-top: 8px; }
+  .mt-12 { margin-top: 12px; }
+  .mt-16 { margin-top: 16px; }
+  .mb-8 { margin-bottom: 8px; }
+  .mb-12 { margin-bottom: 12px; }
+  .flex { display: flex; }
+  .gap-8 { gap: 8px; }
+  .gap-12 { gap: 12px; }
+  .items-center { align-items: center; }
+  .justify-between { justify-content: space-between; }
+  .font-bold { font-weight: 700; }
+
+  /* BADGE */
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+  }
+  .badge-green { background: var(--green-light); color: var(--green); }
+  .badge-red { background: var(--red-light); color: var(--red); }
+  .badge-yellow { background: var(--yellow-light); color: var(--yellow); }
+
+  /* PONTOS EXTRAS */
+  .ponto-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--border);
+  }
+  .ponto-row:last-child { border-bottom: none; }
+  .ponto-stepper {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ponto-btn {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    border: 2px solid var(--border);
+    background: var(--surface);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+    color: var(--ink2);
+  }
+  .ponto-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ponto-val {
+    min-width: 28px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--accent);
+  }
+
+  /* color picker */
+  .color-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px;
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    margin-top: 8px;
+  }
+  .color-opt {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 3px solid transparent;
+    transition: var(--transition);
+  }
+  .color-opt.selected { border-color: var(--ink); transform: scale(1.1); }
+
+  /* subject modal list */
+  .subj-option {
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 15px;
+    transition: var(--transition);
+    background: var(--surface2);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .subj-option:hover { background: rgba(196,80,10,0.1); color: var(--accent); }
+  .subj-option.selected { background: var(--accent); color: white; }
+
+  @media (min-width: 640px) {
+    .login-card { padding: 48px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ====== TOAST ====== -->
+<div class="toast" id="toast"></div>
+
+<!-- ====== MODAL ====== -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal-sheet" id="modal-sheet">
+    <div class="modal-handle"></div>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<!-- ================================================================ -->
+<!-- SCREEN: LOGIN -->
+<!-- ================================================================ -->
+<div class="screen active" id="screen-login">
+  <div class="login-card">
+    <div class="login-logo"><span>📓</span> Diário</div>
+    <div class="login-subtitle">Seu diário de classe virtual</div>
+    <div class="login-tabs">
+      <button class="login-tab active" onclick="switchLoginTab('login')">Entrar</button>
+      <button class="login-tab" onclick="switchLoginTab('register')">Criar conta</button>
+    </div>
+    <div id="login-form">
+      <div class="field">
+        <label>Nome ou e-mail</label>
+        <input type="text" id="login-name" placeholder="Prof. João Silva" />
+      </div>
+        <button class="btn btn-primary mt-12" onclick="doLogin()">Entrar →</button>
+    </div>
+    <div id="register-form" style="display:none">
+      <div class="field">
+        <label>Seu nome</label>
+        <input type="text" id="reg-name" placeholder="Prof. João Silva" />
+      </div>
+      <div class="field">
+        <label>E-mail (opcional)</label>
+        <input type="email" id="reg-email" placeholder="joao@escola.com" />
+      </div>
+      <button class="btn btn-primary mt-12" onclick="doRegister()">Criar conta →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================ -->
+<!-- SCREEN: ONBOARD 1 - DISCIPLINAS -->
+<!-- ================================================================ -->
+<div class="screen" id="screen-ob1">
+  <div class="onboard-header">
+    <div class="onboard-steps">
+      <div class="onboard-step active"></div>
+      <div class="onboard-step"></div>
+      <div class="onboard-step"></div>
+    </div>
+    <div class="onboard-title">Quais disciplinas você leciona?</div>
+    <div class="onboard-desc">Digite e pressione Enter ou vírgula para adicionar</div>
+  </div>
+  <div class="onboard-body">
+    <div class="field">
+      <div class="chip-input-wrap" id="chips-disciplinas" onclick="focusChipInput('inp-disciplina')">
+        <input class="chip-text-input" id="inp-disciplina" placeholder="Ex: Matemática, Física..." 
+          onkeydown="chipKeydown(event, 'disciplinas', 'inp-disciplina')" />
+      </div>
+    </div>
+    <div class="text-sm text-muted mt-8">Pressione <strong>Enter</strong> ou <strong>vírgula</strong> para adicionar cada disciplina</div>
+  </div>
+  <div class="onboard-footer">
+    <button class="btn btn-primary" onclick="ob1Next()">Continuar →</button>
+  </div>
+</div>
+
+<!-- ================================================================ -->
+<!-- SCREEN: ONBOARD 2 - TURMAS -->
+<!-- ================================================================ -->
+<div class="screen" id="screen-ob2">
+  <div class="onboard-header">
+    <div class="onboard-steps">
+      <div class="onboard-step done"></div>
+      <div class="onboard-step active"></div>
+      <div class="onboard-step"></div>
+    </div>
+    <div class="onboard-title">Suas turmas</div>
+    <div class="onboard-desc">Crie e personalize cada turma</div>
+  </div>
+  <div class="onboard-body" id="ob2-body">
+    <div id="turmas-list"></div>
+    <button class="btn btn-ghost btn-full mt-12" onclick="addTurma()">+ Adicionar turma</button>
+  </div>
+  <div class="onboard-footer">
+    <button class="btn btn-primary" onclick="ob2Next()">Continuar →</button>
+  </div>
+</div>
+
+<!-- ================================================================ -->
+<!-- SCREEN: ONBOARD 3 - HORÁRIOS -->
+<!-- ================================================================ -->
+<div class="screen" id="screen-ob3">
+  <div class="onboard-header">
+    <div class="onboard-steps">
+      <div class="onboard-step done"></div>
+      <div class="onboard-step done"></div>
+      <div class="onboard-step active"></div>
+    </div>
+    <div class="onboard-title">Horário das aulas</div>
+    <div class="onboard-desc">Defina quais disciplinas cada turma tem por dia</div>
+  </div>
+  <div class="onboard-body" id="ob3-body"></div>
+  <div class="onboard-footer">
+    <button class="btn btn-primary" onclick="ob3Finish()">Concluir configuração ✓</button>
+  </div>
+</div>
+
+<!-- ================================================================ -->
+<!-- SCREEN: DASHBOARD -->
+<!-- ================================================================ -->
+<div class="screen" id="screen-dashboard">
+  <div class="dash-header" id="dash-header">
+    <div class="dash-greeting" id="dash-greeting">Olá, professor(a)</div>
+    <div class="dash-name" id="dash-name">—</div>
+    <div class="dash-date" id="dash-date">—</div>
+  </div>
+  <div class="dash-body">
+    <div class="dash-section-title">Chamadas de hoje</div>
+    <div id="dash-status-cards"></div>
+    <div class="dash-section-title mt-16">Aulas previstas para hoje</div>
+    <div id="dash-aula-cards"></div>
+    <div class="dash-section-title mt-16">Disciplinas</div>
+    <div class="disciplinas-grid" id="dash-disciplinas"></div>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-btn active" onclick="navTo('dashboard')" id="nav-dash">
+      <span class="nav-icon">🏠</span>Início
+    </button>
+    <button class="nav-btn" onclick="navTo('chamada-flow')" id="nav-chamada">
+      <span class="nav-icon">✅</span>Chamada
+    </button>
+    <button class="nav-btn" onclick="navTo('turmas')" id="nav-turmas">
+      <span class="nav-icon">👥</span>Turmas
+    </button>
+    <button class="nav-btn" onclick="navTo('config')" id="nav-config">
+      <span class="nav-icon">⚙️</span>Config.
+    </button>
+  </div>
+</div>
+
+<!-- ================================================================ -->
+<!-- SCREEN: CHAMADA FLOW - CALENDAR -->
+<!-- ================================================================ -->
+<div class="screen" id="screen-chamada-cal">
+  <div class="topbar">
+    <button class="topbar-back" onclick="goBack()">‹</button>
+    <div class="topbar-title">Selecionar data</div>
+  </div>
+  <div class="scroll-content" style="padding:20px">
+    <div class="status-card">
+      <div class="cal-nav">
+        <button class="cal-nav-btn" onclick="calNavMonth(-1)">‹</button>
+        <div class="cal-month-label" id="cal-month-label"></div>
+        <button class="cal-nav-btn" onclick="calNavMonth(1)">›</button>
+      </div>
+      <div class="calendar-grid" id="cal-grid"></div>
+    </div>
+    <div id="cal-day-aulas"></div>
+  </div>
+</div>
+
+<!-- ================================================================ -->
+<!-- SCREEN: CHAMADA - LISTA DE ALUNOS -->
+<!-- ================================================================ -->
+<div class="screen" id="screen-chamada-alunos">
+  <div class="topbar">
+    <button class="topbar-back" onclick="goBack()">‹</button>
+    <div class="topbar-title" id="chamada-title">Chamada</div>
+  </div>
+  <div class="scroll-content" id="chamada-scroll">
+    <div style="padding:16px 20px">
+      <!-- bulk actions -->
+      <div class="flex gap-8 mb-12" style="padding-bottom:12px;border-bottom:1px solid var(--border)">
+        <button class="btn btn-green btn-sm" style="flex:1" onclick="bulkPresenca('P')">✓ Presença para todos</button>
+        <button class="btn btn-danger btn-sm" style="flex:1" onclick="bulkPresenca('F')">✗ Falta para todos</button>
+      </div>
+      <div id="alunos-list"></div>
+
+      <!-- conteúdo aplicado -->
+      <div class="mt-16">
+        <div class="field">
+          <label>Conteúdo aplicado</label>
+          <textarea id="conteudo-input" placeholder="Descreva o que foi trabalhado na aula..." rows="3"></textarea>
+          <div class="suggestions-list" id="content-suggestions"></div>
+        </div>
+      </div>
+
+      <!-- pontos extras -->
+      <div class="mt-16">
+        <div class="flex items-center justify-between mb-8">
+          <div style="font-weight:700;font-size:15px">Pontos extras</div>
+          <button class="btn btn-ghost btn-sm" onclick="togglePontos()">+/−</button>
+        </div>
+        <div id="pontos-section" style="display:none">
+          <div id="pontos-list"></div>
+        </div>
+      </div>
+
+      <div class="mt-16">
+        <button class="btn btn-primary btn-full" onclick="saveChamada()">Salvar chamada ✓</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================ -->
+<!-- SCREEN: TURMAS MANAGER -->
+<!-- ================================================================ -->
+<div class="screen" id="screen-turmas">
+  <div class="topbar">
+    <button class="topbar-back" onclick="goBack()">‹</button>
+    <div class="topbar-title">Turmas</div>
+    <button class="topbar-back" onclick="openTurmaOptions()" style="font-size:26px">⋯</button>
+  </div>
+  <div class="scroll-content" style="padding:16px 20px;padding-bottom:100px">
+    <div id="turmas-manager-list"></div>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-btn" onclick="navTo('dashboard')" id="nav-dash2">
+      <span class="nav-icon">🏠</span>Início
+    </button>
+    <button class="nav-btn" onclick="navTo('chamada-flow')" id="nav-chamada2">
+      <span class="nav-icon">✅</span>Chamada
+    </button>
+    <button class="nav-btn active" onclick="navTo('turmas')" id="nav-turmas2">
+      <span class="nav-icon">👥</span>Turmas
+    </button>
+    <button class="nav-btn" onclick="navTo('config')" id="nav-config2">
+      <span class="nav-icon">⚙️</span>Config.
+    </button>
+  </div>
+</div>
+
+<!-- ================================================================ -->
+<!-- SCREEN: TURMA DETAIL (alunos) -->
+<!-- ================================================================ -->
+<div class="screen" id="screen-turma-detail">
+  <div class="topbar">
+    <button class="topbar-back" onclick="goBack()">‹</button>
+    <div class="topbar-title" id="turma-detail-title">Turma</div>
+    <button class="topbar-back" onclick="openAddAlunoModal()" style="font-size:24px">＋</button>
+  </div>
+  <div class="scroll-content" style="padding:16px 20px;padding-bottom:100px">
+    <!-- import/export -->
+    <div class="flex gap-8 mb-12">
+      <button class="btn btn-secondary btn-sm" style="flex:1" onclick="exportCSV()">📥 Exportar CSV</button>
+      <button class="btn btn-secondary btn-sm" style="flex:1" onclick="openImportModal()">📤 Importar CSV</button>
+      <button class="btn btn-secondary btn-sm" style="flex:1" onclick="exportRelatorio()">📊 Relatório</button>
+    </div>
+    <div id="turma-detail-alunos"></div>
+  </div>
+</div>
+
+<!-- ================================================================ -->
+<!-- SCREEN: RELATÓRIO -->
+<!-- ================================================================ -->
+<div class="screen" id="screen-relatorio">
+  <div class="topbar">
+    <button class="topbar-back" onclick="goBack()">‹</button>
+    <div class="topbar-title" id="relatorio-title">Relatório</div>
+    <button class="topbar-back" onclick="printRelatorio()" style="font-size:22px">🖨️</button>
+  </div>
+  <div class="scroll-content" style="padding:16px 20px;padding-bottom:100px" id="relatorio-body">
+  </div>
+</div>
+
+<!-- ================================================================ -->
+<!-- SCREEN: CONFIG -->
+<!-- ================================================================ -->
+<div class="screen" id="screen-config">
+  <div class="topbar">
+    <button class="topbar-back" onclick="goBack()">‹</button>
+    <div class="topbar-title">Configurações</div>
+  </div>
+  <div class="scroll-content" style="padding:16px 20px;padding-bottom:100px">
+    <div class="config-section">
+      <div class="config-section-title">Conta</div>
+      <div class="config-row" onclick="editNome()">
+        <span class="config-row-icon">👤</span>
+        <div class="config-row-text">
+          <div class="config-row-label">Nome do professor</div>
+          <div class="config-row-desc" id="config-nome-val">—</div>
+        </div>
+        <span class="config-row-arrow">›</span>
+      </div>
+    </div>
+    <div class="config-section">
+      <div class="config-section-title">Disciplinas</div>
+      <div class="config-row" onclick="editDisciplinas()">
+        <span class="config-row-icon">📚</span>
+        <div class="config-row-text">
+          <div class="config-row-label">Gerenciar disciplinas</div>
+          <div class="config-row-desc" id="config-disc-val">—</div>
+        </div>
+        <span class="config-row-arrow">›</span>
+      </div>
+    </div>
+    <div class="config-section">
+      <div class="config-section-title">Turmas</div>
+      <div class="config-row" onclick="navTo('turmas')">
+        <span class="config-row-icon">👥</span>
+        <div class="config-row-text">
+          <div class="config-row-label">Gerenciar turmas e alunos</div>
+          <div class="config-row-desc" id="config-turmas-val">—</div>
+        </div>
+        <span class="config-row-arrow">›</span>
+      </div>
+      <div class="config-row" onclick="editHorarios()">
+        <span class="config-row-icon">🗓️</span>
+        <div class="config-row-text">
+          <div class="config-row-label">Editar horário das aulas</div>
+          <div class="config-row-desc">Dias e disciplinas por turma</div>
+        </div>
+        <span class="config-row-arrow">›</span>
+      </div>
+    </div>
+    <div class="config-section">
+      <div class="config-section-title">Dados</div>
+      <div class="config-row" onclick="exportAll()">
+        <span class="config-row-icon">💾</span>
+        <div class="config-row-text">
+          <div class="config-row-label">Exportar todos os dados</div>
+          <div class="config-row-desc">Backup completo em JSON</div>
+        </div>
+        <span class="config-row-arrow">›</span>
+      </div>
+      <div class="config-row" onclick="importAll()">
+        <span class="config-row-icon">📂</span>
+        <div class="config-row-text">
+          <div class="config-row-label">Importar dados</div>
+          <div class="config-row-desc">Restaurar backup JSON</div>
+        </div>
+        <span class="config-row-arrow">›</span>
+      </div>
+      <div class="config-row" onclick="confirmClearData()">
+        <span class="config-row-icon">🗑️</span>
+        <div class="config-row-text">
+          <div class="config-row-label" style="color:var(--red)">Apagar todos os dados</div>
+          <div class="config-row-desc">Ação irreversível</div>
+        </div>
+        <span class="config-row-arrow">›</span>
+      </div>
+    </div>
+    <div class="text-center text-sm text-muted mt-16">
+      Diário de Classe v1.0 · Dados salvos localmente no seu navegador
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-btn" onclick="navTo('dashboard')"><span class="nav-icon">🏠</span>Início</button>
+    <button class="nav-btn" onclick="navTo('chamada-flow')"><span class="nav-icon">✅</span>Chamada</button>
+    <button class="nav-btn" onclick="navTo('turmas')"><span class="nav-icon">👥</span>Turmas</button>
+    <button class="nav-btn active" onclick="navTo('config')"><span class="nav-icon">⚙️</span>Config.</button>
+  </div>
+</div>
+
+<!-- ================================================================ -->
+<!-- SCREEN: HORÁRIOS EDIT -->
+<!-- ================================================================ -->
+<div class="screen" id="screen-horarios">
+  <div class="topbar">
+    <button class="topbar-back" onclick="goBack()">‹</button>
+    <div class="topbar-title">Horário das aulas</div>
+  </div>
+  <div class="scroll-content" style="padding:16px 20px;padding-bottom:100px">
+    <div id="horarios-edit-body"></div>
+    <div class="mt-16">
+      <button class="btn btn-primary btn-full" onclick="saveHorarios()">Salvar horários ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================== -->
+<!-- JAVASCRIPT -->
+<!-- ============================================================== -->
+<script>
+// ===== STATE =====
+const COLORS = ['#C4500A','#2D7A5A','#2A5FA0','#8B3FA8','#D4A020','#C43A2A','#1A7A7A','#7A5A2A','#5A6A2A','#7A2A5A'];
+const DAYS = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const DAYS_FULL = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const DAYS_SHORT = ['D','S','T','Q','Q','S','S'];
+
+let state = {
+  user: null,
+  disciplinas: [],
+  turmas: [],    // {id, name, color, alunos: [{id,name}], schedule: {0:[],1:[],...6:[]}}
+  chamadas: {},  // key: "turmaId_YYYY-MM-DD" => {presenca:{alunoId:'P'|'F'|'J'}, conteudo, pontos:{alunoId:n}}
+};
+
+let screenHistory = [];
+let currentScreen = 'login';
+
+// Chamada flow state
+let cf = { date: null, turmaId: null, disciplina: null };
+
+// Calendar state
+let calState = { year: new Date().getFullYear(), month: new Date().getMonth() };
+
+// ===== STORAGE =====
+let _storage = {};
+function _lsSet(key, val) {
+  try { localStorage.setItem(key, val); } catch(e) {}
+  _storage[key] = val;
+}
+function _lsGet(key) {
+  try { return localStorage.getItem(key) ?? _storage[key] ?? null; } catch(e) { return _storage[key] ?? null; }
+}
+function save() {
+  const json = JSON.stringify(state);
+  _lsSet('diario_state', json);
+}
+function load() {
+  const d = _lsGet('diario_state');
+  if (d) { try { state = JSON.parse(d); } catch(e) {} }
+}
+function saveUsers(users) { _lsSet('diario_users', JSON.stringify(users)); }
+function loadUsers() { try { return JSON.parse(_lsGet('diario_users') || '[]'); } catch(e) { return []; } }
+function saveAllData(userId, data) {
+  const all = loadAllData();
+  all[userId] = data;
+  _lsSet('diario_all', JSON.stringify(all));
+}
+function loadAllData() { try { return JSON.parse(_lsGet('diario_all') || '{}'); } catch(e) { return {}; } }
+
+// ===== SCREEN NAVIGATION =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  currentScreen = id;
+}
+
+function goTo(id, addHistory = true) {
+  if (addHistory) screenHistory.push(currentScreen);
+  showScreen(id);
+}
+
+function goBack() {
+  const prev = screenHistory.pop();
+  if (prev) showScreen(prev);
+  else showScreen('dashboard');
+}
+
+function navTo(dest) {
+  screenHistory = [];
+  if (dest === 'dashboard') { renderDashboard(); showScreen('dashboard'); }
+  else if (dest === 'chamada-flow') { startChamadaFlow(); }
+  else if (dest === 'turmas') { renderTurmasManager(); showScreen('turmas'); }
+  else if (dest === 'config') { renderConfig(); showScreen('config'); }
+}
+
+// ===== TOAST =====
+let toastTimer;
+function showToast(msg, dur = 2500) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('visible');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('visible'), dur);
+}
+
+// ===== MODAL =====
+function openModal(html) {
+  document.getElementById('modal-content').innerHTML = html;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal(e) {
+  if (e.target === document.getElementById('modal-overlay') || !e) {
+    document.getElementById('modal-overlay').classList.remove('open');
+  }
+}
+function forceCloseModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+// ===== LOGIN =====
+function switchLoginTab(tab) {
+  document.querySelectorAll('.login-tab').forEach((t,i) => t.classList.toggle('active', (i===0) === (tab==='login')));
+  document.getElementById('login-form').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('register-form').style.display = tab === 'register' ? 'block' : 'none';
+}
+
+function doLogin() {
+  const name = document.getElementById('login-name').value.trim();
+  if (!name) { showToast('Informe seu nome ou e-mail'); return; }
+  const users = loadUsers();
+  const user = users.find(u => u.name === name || u.email === name);
+  if (!user) { showToast('Conta nao encontrada. Crie uma conta!'); return; }
+  const allData = loadAllData();
+  if (allData[user.id]) { state = allData[user.id]; state.user = user; }
+  else { state = { user, disciplinas: [], turmas: [], chamadas: {} }; }
+  afterLogin();
+}
+
+function doRegister() {
+  const name = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  if (!name) { showToast('Informe seu nome'); return; }
+  const users = loadUsers();
+  if (users.find(u => u.name === name)) { showToast('Nome ja cadastrado. Faca login!'); return; }
+  const user = { id: Date.now().toString(), name, email };
+  users.push(user);
+  saveUsers(users);
+  state = { user, disciplinas: [], turmas: [], chamadas: {} };
+  afterLogin();
+}
+
+function afterLogin() {
+  save();
+  if (!state.disciplinas.length) {
+    goTo('ob1', false);
+    renderOb1();
+  } else {
+    renderDashboard();
+    goTo('dashboard', false);
+  }
+}
+
+// ===== ONBOARD CHIPS =====
+let chips = { disciplinas: [] };
+
+function focusChipInput(id) { document.getElementById(id).focus(); }
+
+function chipKeydown(e, key, inputId) {
+  const inp = document.getElementById(inputId);
+  if ((e.key === 'Enter' || e.key === ',') && inp.value.trim()) {
+    e.preventDefault();
+    addChip(key, inp.value.replace(/,/g,'').trim(), inputId);
+  } else if (e.key === 'Backspace' && !inp.value && chips[key].length) {
+    chips[key].pop();
+    renderChips(key, inputId);
+  }
+}
+
+function addChip(key, val, inputId) {
+  if (!val || chips[key].includes(val)) return;
+  chips[key].push(val);
+  renderChips(key, inputId);
+  document.getElementById(inputId).value = '';
+}
+
+function removeChip(key, val, inputId) {
+  chips[key] = chips[key].filter(c => c !== val);
+  renderChips(key, inputId);
+}
+
+function renderChips(key, inputId) {
+  const wrap = document.getElementById('chips-' + key);
+  const inp = document.getElementById(inputId);
+  wrap.innerHTML = '';
+  chips[key].forEach(c => {
+    const chip = document.createElement('span');
+    chip.className = 'chip';
+    chip.innerHTML = `${c}<button class="chip-remove" onclick="removeChip('${key}','${c}','${inputId}')">×</button>`;
+    wrap.appendChild(chip);
+  });
+  wrap.appendChild(inp);
+  inp.focus();
+}
+
+function renderOb1() { chips.disciplinas = [...state.disciplinas]; renderChips('disciplinas','inp-disciplina'); }
+
+function ob1Next() {
+  const val = document.getElementById('inp-disciplina').value.trim();
+  if (val) addChip('disciplinas', val, 'inp-disciplina');
+  if (!chips.disciplinas.length) { showToast('Adicione pelo menos uma disciplina'); return; }
+  state.disciplinas = [...chips.disciplinas];
+  save();
+  renderOb2();
+  goTo('ob2');
+}
+
+// ===== OB2 - TURMAS =====
+let ob2Turmas = [];
+
+function renderOb2() {
+  ob2Turmas = state.turmas.length ? JSON.parse(JSON.stringify(state.turmas)) : [];
+  if (!ob2Turmas.length) addTurma();
+  renderTurmasList();
+}
+
+function makeTurma() {
+  return { id: Date.now().toString() + Math.random().toString(36).slice(2), name: '', color: COLORS[ob2Turmas.length % COLORS.length], alunos: [], schedule: {0:[],1:[],2:[],3:[],4:[],5:[],6:[]} };
+}
+
+function addTurma() {
+  ob2Turmas.push(makeTurma());
+  renderTurmasList();
+}
+
+function renderTurmasList() {
+  // Save any typed-but-not-yet-committed names before re-rendering
+  document.querySelectorAll('.turma-name-input').forEach(inp => {
+    const i = parseInt(inp.dataset.index);
+    if (!isNaN(i) && ob2Turmas[i] !== undefined) ob2Turmas[i].name = inp.value;
+  });
+  const el = document.getElementById('turmas-list');
+  el.innerHTML = ob2Turmas.map((t,i) => `
+    <div class="turma-card">
+      <div class="turma-header">
+        <div class="turma-color" style="background:${t.color}" onclick="openColorPicker(${i})"></div>
+        <input class="turma-name-input" placeholder="Nome da turma (ex: 3A, Turma 1)" 
+          data-index="${i}" value="${t.name.replace(/"/g,'&quot;')}" oninput="ob2Turmas[${i}].name=this.value" />
+        <button class="turma-remove-btn" onclick="removeTurma(${i})">×</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function removeTurma(i) {
+  ob2Turmas.splice(i, 1);
+  renderTurmasList();
+}
+
+function openColorPicker(i) {
+  openModal(`
+    <div class="modal-title">Cor da turma</div>
+    <div class="color-options">
+      ${COLORS.map(c => `<div class="color-opt ${ob2Turmas[i].color===c?'selected':''}" style="background:${c}" onclick="pickColor(${i},'${c}')"></div>`).join('')}
+    </div>
+  `);
+}
+
+function pickColor(i, color) {
+  ob2Turmas[i].color = color;
+  renderTurmasList();
+  forceCloseModal();
+}
+
+function ob2Next() {
+  const filled = ob2Turmas.filter(t => t.name.trim());
+  if (!filled.length) { showToast('Crie pelo menos uma turma com nome'); return; }
+  // Merge with existing alunos/schedule if editing
+  ob2Turmas = ob2Turmas.map(t => {
+    const existing = state.turmas.find(et => et.id === t.id);
+    return existing ? { ...existing, name: t.name, color: t.color } : t;
+  });
+  state.turmas = ob2Turmas.filter(t => t.name.trim());
+  save();
+  renderOb3();
+  goTo('ob3');
+}
+
+// ===== OB3 - SCHEDULE =====
+function renderOb3() {
+  const el = document.getElementById('ob3-body');
+  el.innerHTML = state.turmas.map((t,ti) => `
+    <div class="schedule-turma open" id="scht-${t.id}">
+      <div class="schedule-turma-header" onclick="toggleScheduleTurma('${t.id}')">
+        <div class="schedule-turma-dot" style="background:${t.color}"></div>
+        <div class="schedule-turma-name">${t.name}</div>
+        <div class="schedule-expand-icon">⌄</div>
+      </div>
+      <div class="schedule-turma-body" id="schb-${t.id}">
+        ${[1,2,3,4,5].map(d => renderDayRow(t, d)).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderDayRow(turma, day) {
+  const subjects = turma.schedule[day] || [];
+  return `
+    <div class="day-row">
+      <div class="day-label">${DAYS[day]}</div>
+      <div class="day-subjects" id="daySubs-${turma.id}-${day}">
+        ${subjects.map(s => `
+          <span class="day-subject-chip">${s}
+            <button onclick="removeScheduleSubject('${turma.id}',${day},'${s}')">×</button>
+          </span>`).join('')}
+        <button class="day-add-btn" onclick="openSubjectPicker('${turma.id}',${day})">+ mat.</button>
+      </div>
+    </div>
+  `;
+}
+
+function toggleScheduleTurma(id) {
+  const el = document.getElementById('scht-' + id);
+  el.classList.toggle('open');
+}
+
+function openSubjectPicker(turmaId, day) {
+  openModal(`
+    <div class="modal-title">Adicionar disciplina</div>
+    <div class="text-sm text-muted mb-12">${DAYS_FULL[day]} · ${state.turmas.find(t=>t.id===turmaId)?.name}</div>
+    ${state.disciplinas.map(d => {
+      const sel = (state.turmas.find(t=>t.id===turmaId)?.schedule[day]||[]).includes(d);
+      return `<div class="subj-option ${sel?'selected':''}" onclick="toggleScheduleSubject('${turmaId}',${day},'${d}',this)">${d}</div>`;
+    }).join('')}
+    <button class="btn btn-primary btn-full mt-12" onclick="forceCloseModal()">Confirmar</button>
+  `);
+}
+
+function toggleScheduleSubject(turmaId, day, subj, el) {
+  const turma = state.turmas.find(t => t.id === turmaId);
+  if (!turma.schedule[day]) turma.schedule[day] = [];
+  const idx = turma.schedule[day].indexOf(subj);
+  if (idx > -1) { turma.schedule[day].splice(idx, 1); el.classList.remove('selected'); }
+  else { turma.schedule[day].push(subj); el.classList.add('selected'); }
+  // refresh day row
+  const rowEl = document.getElementById(`daySubs-${turmaId}-${day}`);
+  if (rowEl) {
+    rowEl.innerHTML = (turma.schedule[day]||[]).map(s => `
+      <span class="day-subject-chip">${s}
+        <button onclick="removeScheduleSubject('${turmaId}',${day},'${s}')">×</button>
+      </span>`).join('') + `<button class="day-add-btn" onclick="openSubjectPicker('${turmaId}',${day})">+ mat.</button>`;
+  }
+}
+
+function removeScheduleSubject(turmaId, day, subj) {
+  const turma = state.turmas.find(t => t.id === turmaId);
+  turma.schedule[day] = (turma.schedule[day]||[]).filter(s => s !== subj);
+  renderScheduleBody(turmaId);
+}
+
+function renderScheduleBody(turmaId) {
+  const turma = state.turmas.find(t => t.id === turmaId);
+  const el = document.getElementById('schb-' + turmaId);
+  if (el) el.innerHTML = [1,2,3,4,5].map(d => renderDayRow(turma, d)).join('');
+}
+
+function ob3Finish() {
+  save();
+  showToast('✓ Configuração concluída! Você pode alterar tudo nas Configurações.');
+  renderDashboard();
+  screenHistory = [];
+  setTimeout(() => goTo('dashboard', false), 300);
+}
+
+// ===== DASHBOARD =====
+function renderDashboard() {
+  const today = new Date();
+  const todayDow = today.getDay();
+  const todayStr = fmtDate(today);
+
+  // Header
+  const hour = today.getHours();
+  const greet = hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
+  document.getElementById('dash-greeting').textContent = greet + ', professor(a)';
+  document.getElementById('dash-name').textContent = state.user?.name || '—';
+  document.getElementById('dash-date').textContent = today.toLocaleDateString('pt-BR', {weekday:'long',day:'numeric',month:'long'});
+
+  // Get today's aulas
+  const todayAulas = getTodayAulas(todayDow);
+
+  // Status cards
+  const statusEl = document.getElementById('dash-status-cards');
+  if (!todayAulas.length) {
+    statusEl.innerHTML = `<div class="status-card"><div class="status-row"><div class="status-dot none"></div><div class="status-info"><div class="status-subject">Nenhuma aula hoje</div></div></div></div>`;
+  } else {
+    statusEl.innerHTML = `<div class="status-card">${todayAulas.map(a => {
+      const key = chamadaKey(a.turmaId, todayStr, a.disciplina);
+      const done = !!state.chamadas[key];
+      return `<div class="status-row">
+        <div class="status-dot ${done?'done':'pending'}"></div>
+        <div class="status-info">
+          <div class="status-subject">${a.disciplina}</div>
+          <div class="status-class">${a.turmaName}</div>
+        </div>
+        <div class="status-tag ${done?'done':'pending'}">${done?'Feita':'Pendente'}</div>
+      </div>`;
+    }).join('')}</div>`;
+  }
+
+  // Aula cards
+  const aulaEl = document.getElementById('dash-aula-cards');
+  if (!todayAulas.length) {
+    aulaEl.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🎉</div><div class="empty-state-title">Sem aulas hoje</div><div class="empty-state-desc">Aproveite o dia!</div></div>`;
+  } else {
+    aulaEl.innerHTML = todayAulas.map(a => {
+      const key = chamadaKey(a.turmaId, todayStr, a.disciplina);
+      const done = !!state.chamadas[key];
+      return `<div class="aula-card" onclick="quickChamada('${a.turmaId}','${todayStr}','${a.disciplina}')">
+        <div class="aula-card-accent" style="background:${a.turmaColor}"></div>
+        <div class="aula-card-body">
+          <div class="aula-card-title">${a.disciplina}</div>
+          <div class="aula-card-sub">${a.turmaName} · Hoje</div>
+        </div>
+        <div class="aula-card-status">
+          <div class="aula-card-status-icon">${done?'✅':'⏳'}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // Disciplinas
+  const discEl = document.getElementById('dash-disciplinas');
+  discEl.innerHTML = state.disciplinas.map(d => `
+    <div class="disciplina-chip"><div class="disciplina-dot"></div>${d}</div>
+  `).join('');
+}
+
+function getTodayAulas(dow) {
+  const result = [];
+  state.turmas.forEach(t => {
+    const subjs = t.schedule[dow] || [];
+    subjs.forEach(s => result.push({ turmaId: t.id, turmaName: t.name, turmaColor: t.color, disciplina: s }));
+  });
+  return result;
+}
+
+function chamadaKey(turmaId, dateStr, disciplina) {
+  return `${turmaId}_${dateStr}_${disciplina}`;
+}
+
+function fmtDate(d) {
+  return d.toISOString().slice(0,10);
+}
+
+// ===== CHAMADA FLOW =====
+function startChamadaFlow() {
+  cf = { date: null, turmaId: null, disciplina: null };
+  calState = { year: new Date().getFullYear(), month: new Date().getMonth() };
+  screenHistory = ['dashboard'];
+  renderCalendar();
+  showScreen('chamada-cal');
+}
+
+function quickChamada(turmaId, dateStr, disciplina) {
+  cf = { date: dateStr, turmaId, disciplina };
+  screenHistory = ['dashboard'];
+  openChamadaAlunos();
+}
+
+// ===== CALENDAR =====
+function renderCalendar() {
+  const { year, month } = calState;
+  const d = new Date(year, month, 1);
+  const label = d.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  document.getElementById('cal-month-label').textContent = label;
+
+  const today = fmtDate(new Date());
+  const firstDow = d.getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const prevDays = new Date(year, month, 0).getDate();
+
+  let html = DAYS_SHORT.map(d => `<div class="cal-day-header">${d}</div>`).join('');
+
+  // prev month padding
+  for (let i = firstDow - 1; i >= 0; i--) {
+    html += `<div class="cal-day other-month">${prevDays - i}</div>`;
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    const isToday = dateStr === today;
+    const isSelected = dateStr === cf.date;
+    const hasAtt = hasAttendanceOnDate(dateStr);
+    html += `<div class="cal-day ${isToday?'today':''} ${isSelected?'selected':''} ${hasAtt?'has-attendance':''}" onclick="selectCalDate('${dateStr}')">${day}</div>`;
+  }
+
+  // fill remaining
+  const filled = firstDow + daysInMonth;
+  const remaining = filled % 7 ? 7 - (filled % 7) : 0;
+  for (let i = 1; i <= remaining; i++) {
+    html += `<div class="cal-day other-month">${i}</div>`;
+  }
+
+  document.getElementById('cal-grid').innerHTML = html;
+  renderCalDayAulas();
+}
+
+function hasAttendanceOnDate(dateStr) {
+  return Object.keys(state.chamadas).some(k => k.includes('_' + dateStr + '_'));
+}
+
+function calNavMonth(dir) {
+  calState.month += dir;
+  if (calState.month < 0) { calState.month = 11; calState.year--; }
+  if (calState.month > 11) { calState.month = 0; calState.year++; }
+  renderCalendar();
+}
+
+function selectCalDate(dateStr) {
+  cf.date = dateStr;
+  renderCalendar();
+  renderCalDayAulas();
+}
+
+function renderCalDayAulas() {
+  const el = document.getElementById('cal-day-aulas');
+  if (!cf.date) { el.innerHTML = ''; return; }
+
+  const dow = new Date(cf.date + 'T12:00').getDay();
+  const aulas = getAulasForDate(dow);
+
+  if (!aulas.length) {
+    const isToday = cf.date === fmtDate(new Date());
+    el.innerHTML = `<div class="empty-state" style="padding:24px"><div class="empty-state-icon">📅</div><div class="empty-state-title">Nenhuma aula ${isToday?'hoje':'neste dia'}</div></div>`;
+    return;
+  }
+
+  el.innerHTML = `<div class="dash-section-title">Aulas em ${formatDateBR(cf.date)}</div>` +
+    aulas.map(a => {
+      const key = chamadaKey(a.turmaId, cf.date, a.disciplina);
+      const done = !!state.chamadas[key];
+      return `<div class="aula-card" onclick="selectAula('${a.turmaId}','${a.disciplina}')">
+        <div class="aula-card-accent" style="background:${a.turmaColor}"></div>
+        <div class="aula-card-body">
+          <div class="aula-card-title">${a.disciplina}</div>
+          <div class="aula-card-sub">${a.turmaName}</div>
+        </div>
+        <div class="aula-card-status">
+          <div class="aula-card-status-icon">${done?'✅':'⏳'}</div>
+        </div>
+      </div>`;
+    }).join('');
+}
+
+function getAulasForDate(dow) {
+  const result = [];
+  state.turmas.forEach(t => {
+    (t.schedule[dow] || []).forEach(s => result.push({ turmaId: t.id, turmaName: t.name, turmaColor: t.color, disciplina: s }));
+  });
+  return result;
+}
+
+function selectAula(turmaId, disciplina) {
+  cf.turmaId = turmaId;
+  cf.disciplina = disciplina;
+  openChamadaAlunos();
+}
+
+function formatDateBR(dateStr) {
+  const [y,m,d] = dateStr.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+// ===== CHAMADA ALUNOS =====
+function openChamadaAlunos() {
+  const turma = state.turmas.find(t => t.id === cf.turmaId);
+  if (!turma) return;
+
+  document.getElementById('chamada-title').textContent = `${cf.disciplina} · ${turma.name}`;
+
+  if (!turma.alunos.length) {
+    openAddAlunosPrompt();
+    return;
+  }
+
+  const key = chamadaKey(cf.turmaId, cf.date, cf.disciplina);
+  const existing = state.chamadas[key] || { presenca: {}, conteudo: '', pontos: {} };
+
+  // Default: all present if new
+  const presenca = {};
+  turma.alunos.forEach(a => {
+    presenca[a.id] = existing.presenca[a.id] || 'P';
+  });
+
+  // Render alunos
+  const listEl = document.getElementById('alunos-list');
+  listEl.innerHTML = turma.alunos.map((a, i) => {
+    const status = presenca[a.id];
+    const bg = COLORS[i % COLORS.length];
+    const initials = a.name.split(' ').map(n=>n[0]).slice(0,2).join('').toUpperCase();
+    return `<div class="aluno-row" id="arow-${a.id}">
+      <div class="aluno-avatar" style="background:${bg}">${initials}</div>
+      <div class="aluno-name">
+        <div>${a.name}</div>
+        <div class="aluno-num text-muted" style="font-size:11px">Nº ${i+1}</div>
+      </div>
+      <div class="presence-toggle">
+        <button class="presence-btn p-btn ${status==='P'?'active':''}" onclick="setPresenca('${a.id}','P')">P</button>
+        <button class="presence-btn f-btn ${status==='F'?'active':''}" onclick="setPresenca('${a.id}','F')">F</button>
+        <button class="presence-btn j-btn ${status==='J'?'active':''}" onclick="setPresenca('${a.id}','J')">J</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Store working presenca
+  window._cfPresenca = presenca;
+  window._cfPontos = existing.pontos || {};
+
+  // Conteudo
+  document.getElementById('conteudo-input').value = existing.conteudo || '';
+  renderContentSuggestions();
+
+  // Pontos
+  renderPontos(turma);
+
+  goTo('chamada-alunos');
+}
+
+function renderContentSuggestions() {
+  const el = document.getElementById('content-suggestions');
+  // Find last content for same turma+disciplina
+  const suggestions = new Set();
+  Object.entries(state.chamadas).forEach(([k, v]) => {
+    if (k.startsWith(cf.turmaId + '_') && k.endsWith('_' + cf.disciplina) && v.conteudo) {
+      v.conteudo.split('\n').forEach(line => { if(line.trim()) suggestions.add(line.trim()); });
+    }
+  });
+  const arr = [...suggestions].slice(-4);
+  if (arr.length) {
+    el.innerHTML = '<div style="font-size:11px;color:var(--ink3);margin-bottom:4px">Sugestões da última aula:</div>' +
+      arr.map(s => { const safe = s.replace(/'/g, '&#39;'); return `<button class="suggestion-chip" onclick="useSuggestion('${safe}')">↗ ${s.length > 40 ? s.slice(0,40)+'…' : s}</button>`; }).join('');
+  } else {
+    el.innerHTML = '';
+  }
+}
+
+function useSuggestion(text) {
+  const inp = document.getElementById('conteudo-input');
+  inp.value = inp.value ? inp.value + '\n' + text : text;
+  inp.focus();
+}
+
+function setPresenca(alunoId, status) {
+  window._cfPresenca[alunoId] = status;
+  const row = document.getElementById('arow-' + alunoId);
+  row.querySelectorAll('.presence-btn').forEach(b => b.classList.remove('active'));
+  row.querySelector(`.${status.toLowerCase()}-btn`).classList.add('active');
+}
+
+function bulkPresenca(status) {
+  const turma = state.turmas.find(t => t.id === cf.turmaId);
+  turma.alunos.forEach(a => setPresenca(a.id, status));
+}
+
+function renderPontos(turma) {
+  const el = document.getElementById('pontos-list');
+  el.innerHTML = turma.alunos.map(a => {
+    const pts = window._cfPontos[a.id] || 0;
+    return `<div class="ponto-row">
+      <div style="flex:1;font-size:14px;font-weight:500">${a.name}</div>
+      <div class="ponto-stepper">
+        <button class="ponto-btn" onclick="changePonto('${a.id}',-1)">−</button>
+        <div class="ponto-val" id="pval-${a.id}">${pts}</div>
+        <button class="ponto-btn" onclick="changePonto('${a.id}',1)">+</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function changePonto(alunoId, delta) {
+  const val = Math.max(0, (window._cfPontos[alunoId] || 0) + delta);
+  window._cfPontos[alunoId] = val;
+  const el = document.getElementById('pval-' + alunoId);
+  if (el) el.textContent = val;
+}
+
+function togglePontos() {
+  const el = document.getElementById('pontos-section');
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+function saveChamada() {
+  const key = chamadaKey(cf.turmaId, cf.date, cf.disciplina);
+  state.chamadas[key] = {
+    presenca: { ...window._cfPresenca },
+    conteudo: document.getElementById('conteudo-input').value,
+    pontos: { ...window._cfPontos },
+    savedAt: new Date().toISOString()
+  };
+  save();
+  showToast('✓ Chamada salva com sucesso!');
+  goBack();
+  renderDashboard();
+}
+
+// ===== ADD ALUNOS PROMPT =====
+function openAddAlunosPrompt() {
+  openModal(`
+    <div class="modal-title">Sem alunos cadastrados</div>
+    <div class="text-sm text-muted mb-16">Adicione os alunos desta turma para fazer a chamada.</div>
+    <button class="btn btn-primary btn-full" onclick="forceCloseModal();goToAddAlunos('${cf.turmaId}')">Cadastrar alunos agora</button>
+    <button class="btn btn-secondary btn-full mt-8" onclick="forceCloseModal()">Cancelar</button>
+  `);
+}
+
+function goToAddAlunos(turmaId) {
+  openTurmaDetail(turmaId);
+}
+
+// ===== TURMAS MANAGER =====
+function renderTurmasManager() {
+  const el = document.getElementById('turmas-manager-list');
+  if (!state.turmas.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-state-icon">👥</div><div class="empty-state-title">Nenhuma turma</div><button class="btn btn-primary mt-12" onclick="editTurmasConfig()">Adicionar turmas</button></div>`;
+    return;
+  }
+  el.innerHTML = state.turmas.map(t => `
+    <div class="turma-select-card" onclick="openTurmaDetail('${t.id}')">
+      <div class="turma-select-dot" style="background:${t.color}"></div>
+      <div style="flex:1">
+        <div style="font-weight:700;font-size:16px">${t.name}</div>
+        <div style="font-size:12px;color:var(--ink3)">${t.alunos.length} aluno${t.alunos.length!==1?'s':''}</div>
+      </div>
+      <span style="color:var(--ink3)">›</span>
+    </div>
+  `).join('');
+}
+
+function openTurmaOptions() {
+  openModal(`
+    <div class="modal-title">Opções das turmas</div>
+    <button class="btn btn-secondary btn-full mb-8" onclick="forceCloseModal();editTurmasConfig()">✏️ Editar turmas</button>
+    <button class="btn btn-secondary btn-full mb-8" onclick="forceCloseModal();openImportTurmaModal()">📤 Importar turma (CSV)</button>
+    <button class="btn btn-secondary btn-full" onclick="forceCloseModal()">Cancelar</button>
+  `);
+}
+
+function editTurmasConfig() {
+  ob2Turmas = JSON.parse(JSON.stringify(state.turmas));
+  if (!ob2Turmas.length) ob2Turmas.push(makeTurma());
+  renderTurmasList();
+  screenHistory.push('turmas');
+  showScreen('ob2');
+}
+
+// ===== TURMA DETAIL =====
+let currentTurmaId = null;
+
+function openTurmaDetail(turmaId) {
+  currentTurmaId = turmaId;
+  const turma = state.turmas.find(t => t.id === turmaId);
+  document.getElementById('turma-detail-title').textContent = turma.name;
+  renderTurmaDetailAlunos();
+  goTo('turma-detail');
+}
+
+function renderTurmaDetailAlunos() {
+  const turma = state.turmas.find(t => t.id === currentTurmaId);
+  const el = document.getElementById('turma-detail-alunos');
+  if (!turma.alunos.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🎒</div><div class="empty-state-title">Sem alunos</div><div class="empty-state-desc">Adicione alunos usando o botão + acima</div></div>`;
+    return;
+  }
+  el.innerHTML = `<div class="status-card">${turma.alunos.map((a,i) => `
+    <div class="aluno-row">
+      <div class="aluno-avatar" style="background:${COLORS[i%COLORS.length]}">${a.name.split(' ').map(n=>n[0]).slice(0,2).join('').toUpperCase()}</div>
+      <div class="aluno-name">
+        <div>${a.name}</div>
+        <div class="aluno-num text-muted" style="font-size:11px">Nº ${i+1}</div>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="removeAluno('${a.id}')">×</button>
+    </div>
+  `).join('')}</div>`;
+}
+
+function openAddAlunoModal() {
+  openModal(`
+    <div class="modal-title">Adicionar alunos</div>
+    <div class="field">
+      <label>Nome do aluno</label>
+      <input type="text" id="add-aluno-inp" placeholder="Nome completo" onkeydown="if(event.key==='Enter')confirmAddAluno()" />
+    </div>
+    <button class="btn btn-primary btn-full" onclick="confirmAddAluno()">Adicionar</button>
+    <hr>
+    <div style="font-size:13px;color:var(--ink3);margin-bottom:8px">Ou adicionar vários de uma vez (um por linha):</div>
+    <textarea id="add-alunos-bulk" placeholder="João Silva\nMaria Santos\nPedro Lima" rows="5" style="width:100%;border:2px solid var(--border);border-radius:10px;padding:10px;font-family:var(--font-body);font-size:14px;outline:none;resize:vertical"></textarea>
+    <button class="btn btn-ghost btn-full mt-8" onclick="addAlunosBulk()">Adicionar todos</button>
+  `);
+  setTimeout(() => document.getElementById('add-aluno-inp')?.focus(), 100);
+}
+
+function confirmAddAluno() {
+  const name = document.getElementById('add-aluno-inp').value.trim();
+  if (!name) return;
+  addAlunoToTurma(name);
+  document.getElementById('add-aluno-inp').value = '';
+  document.getElementById('add-aluno-inp').focus();
+  showToast(`✓ ${name} adicionado`);
+}
+
+function addAlunosBulk() {
+  const lines = document.getElementById('add-alunos-bulk').value.split('\n').map(l => l.trim()).filter(Boolean);
+  lines.forEach(name => addAlunoToTurma(name));
+  forceCloseModal();
+  showToast(`✓ ${lines.length} aluno(s) adicionado(s)`);
+}
+
+function addAlunoToTurma(name) {
+  const turma = state.turmas.find(t => t.id === currentTurmaId);
+  if (!turma) return;
+  turma.alunos.push({ id: Date.now().toString() + Math.random().toString(36).slice(2), name });
+  save();
+  renderTurmaDetailAlunos();
+}
+
+function removeAluno(alunoId) {
+  const turma = state.turmas.find(t => t.id === currentTurmaId);
+  turma.alunos = turma.alunos.filter(a => a.id !== alunoId);
+  save();
+  renderTurmaDetailAlunos();
+}
+
+// ===== CSV EXPORT/IMPORT =====
+function exportCSV() {
+  const turma = state.turmas.find(t => t.id === currentTurmaId);
+  const rows = [['Número','Nome']];
+  turma.alunos.forEach((a, i) => rows.push([i+1, a.name]));
+  const csv = rows.map(r => r.join(',')).join('\n');
+  downloadFile(`turma_${turma.name}.csv`, csv, 'text/csv');
+}
+
+function openImportModal() {
+  openModal(`
+    <div class="modal-title">Importar alunos (CSV)</div>
+    <div class="text-sm text-muted mb-12">O arquivo deve ter os nomes, um por linha ou em uma coluna.</div>
+    <div class="drop-zone" id="drop-zone">
+      <input type="file" accept=".csv,.txt" onchange="handleCSVImport(event)" />
+      <div class="drop-zone-icon">📂</div>
+      <div class="drop-zone-text">Toque para selecionar o arquivo<br><strong>CSV ou TXT</strong></div>
+    </div>
+    <div id="import-preview" class="mt-12"></div>
+  `);
+}
+
+function openImportTurmaModal() {
+  openModal(`
+    <div class="modal-title">Importar turma completa (CSV)</div>
+    <div class="text-sm text-muted mb-12">Arquivo CSV com nome da turma na primeira linha e alunos nas seguintes.</div>
+    <div class="drop-zone">
+      <input type="file" accept=".csv,.txt" onchange="handleFullTurmaImport(event)" />
+      <div class="drop-zone-icon">📂</div>
+      <div class="drop-zone-text">Selecionar arquivo CSV</div>
+    </div>
+  `);
+}
+
+function handleCSVImport(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const lines = e.target.result.split('\n').map(l => l.replace(/[\r",]/g,' ').trim()).filter(Boolean);
+    const names = lines.filter(l => isNaN(l) && l.length > 1);
+    document.getElementById('import-preview').innerHTML = `
+      <div style="font-weight:700;margin-bottom:8px">${names.length} aluno(s) encontrado(s):</div>
+      ${names.slice(0,10).map(n => `<div style="font-size:14px;padding:4px 0;border-bottom:1px dashed var(--border)">${n}</div>`).join('')}
+      ${names.length > 10 ? `<div class="text-muted text-sm">...e mais ${names.length-10}</div>` : ''}
+      <button class="btn btn-primary btn-full mt-12" onclick="confirmCSVImport(${JSON.stringify(names).replace(/"/g,'&quot;')})">Importar ${names.length} alunos</button>
+    `;
+  };
+  reader.readAsText(file);
+}
+
+function confirmCSVImport(names) {
+  names.forEach(name => addAlunoToTurma(name));
+  forceCloseModal();
+  showToast(`✓ ${names.length} aluno(s) importado(s)`);
+}
+
+function handleFullTurmaImport(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const lines = e.target.result.split('\n').map(l => l.replace(/[\r"]/g,'').trim()).filter(Boolean);
+    if (!lines.length) { showToast('Arquivo vazio'); return; }
+    const turmaName = lines[0];
+    const alunos = lines.slice(1).filter(l => l.length > 1);
+    const newTurma = { ...makeTurma(), id: Date.now().toString(), name: turmaName };
+    newTurma.alunos = alunos.map(name => ({ id: Date.now().toString() + Math.random().toString(36).slice(2), name }));
+    state.turmas.push(newTurma);
+    save();
+    forceCloseModal();
+    renderTurmasManager();
+    showToast(`✓ Turma "${turmaName}" importada com ${alunos.length} alunos`);
+  };
+  reader.readAsText(file);
+}
+
+// ===== RELATÓRIO =====
+function exportRelatorio() {
+  const turma = state.turmas.find(t => t.id === currentTurmaId);
+  document.getElementById('relatorio-title').textContent = `Relatório · ${turma.name}`;
+  renderRelatorio();
+  goTo('relatorio');
+}
+
+function renderRelatorio() {
+  const turma = state.turmas.find(t => t.id === currentTurmaId);
+  const keys = Object.keys(state.chamadas).filter(k => k.startsWith(turma.id + '_'));
+
+  if (!keys.length) {
+    document.getElementById('relatorio-body').innerHTML = `<div class="empty-state"><div class="empty-state-icon">📊</div><div class="empty-state-title">Sem registros</div><div class="empty-state-desc">Nenhuma chamada foi feita ainda para esta turma.</div></div>`;
+    return;
+  }
+
+  // Total stats per aluno
+  const stats = {};
+  turma.alunos.forEach(a => { stats[a.id] = { P: 0, F: 0, J: 0, total: 0, pontos: 0, name: a.name }; });
+
+  keys.forEach(k => {
+    const ch = state.chamadas[k];
+    Object.entries(ch.presenca || {}).forEach(([aid, status]) => {
+      if (stats[aid]) {
+        stats[aid][status] = (stats[aid][status] || 0) + 1;
+        stats[aid].total++;
+      }
+    });
+    Object.entries(ch.pontos || {}).forEach(([aid, pts]) => {
+      if (stats[aid]) stats[aid].pontos += pts;
+    });
+  });
+
+  const totalAulas = keys.length;
+  const bodyEl = document.getElementById('relatorio-body');
+
+  let html = `
+    <div class="status-card mb-12">
+      <div class="flex items-center justify-between">
+        <div>
+          <div style="font-family:var(--font-display);font-size:20px;font-weight:700">${turma.name}</div>
+          <div class="text-muted text-sm">${totalAulas} chamada${totalAulas!==1?'s':''} registrada${totalAulas!==1?'s':''}</div>
+        </div>
+        <div style="font-size:36px">📊</div>
+      </div>
+    </div>
+    <div class="dash-section-title">Frequência por aluno</div>
+  `;
+
+  turma.alunos.forEach((a, i) => {
+    const s = stats[a.id];
+    const pct = totalAulas ? Math.round((s.P / totalAulas) * 100) : 0;
+    const bg = COLORS[i % COLORS.length];
+    html += `
+      <div class="status-card mb-8">
+        <div class="flex items-center gap-12 mb-8">
+          <div class="aluno-avatar" style="background:${bg}">${a.name.split(' ').map(n=>n[0]).slice(0,2).join('').toUpperCase()}</div>
+          <div style="flex:1">
+            <div style="font-weight:700">${a.name}</div>
+            <div class="text-muted text-sm">Nº ${i+1}</div>
+          </div>
+          <div style="font-family:var(--font-display);font-size:20px;font-weight:700;color:${pct>=75?'var(--green)':'var(--red)'}">${pct}%</div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${pct>=75?'var(--green)':'var(--red)'}"></div></div>
+        <div class="flex gap-8 mt-8" style="justify-content:flex-start">
+          <span class="badge badge-green">P: ${s.P}</span>
+          <span class="badge badge-red">F: ${s.F}</span>
+          <span class="badge badge-yellow">J: ${s.J}</span>
+          ${s.pontos > 0 ? `<span class="badge" style="background:var(--blue-light);color:var(--blue)">+${s.pontos} pts</span>` : ''}
+        </div>
+      </div>
+    `;
+  });
+
+  // Chamadas history
+  html += `<div class="dash-section-title mt-16">Histórico de chamadas</div>`;
+  keys.sort().reverse().forEach(k => {
+    const parts = k.split('_');
+    const dateStr = parts[1];
+    const disc = parts[2];
+    const ch = state.chamadas[k];
+    const pCount = Object.values(ch.presenca||{}).filter(v=>v==='P').length;
+    const fCount = Object.values(ch.presenca||{}).filter(v=>v==='F').length;
+    html += `
+      <div class="status-card mb-8">
+        <div class="flex items-center justify-between mb-4">
+          <div><span style="font-weight:700">${formatDateBR(dateStr)}</span> · <span style="color:var(--ink3)">${disc}</span></div>
+          <div class="flex gap-8"><span class="badge badge-green">P:${pCount}</span><span class="badge badge-red">F:${fCount}</span></div>
+        </div>
+        ${ch.conteudo ? `<div style="font-size:13px;color:var(--ink3);font-style:italic">"${ch.conteudo.slice(0,80)}${ch.conteudo.length>80?'…':''}"</div>` : ''}
+      </div>
+    `;
+  });
+
+  bodyEl.innerHTML = html;
+}
+
+function printRelatorio() {
+  window.print();
+}
+
+// ===== CONFIG =====
+function renderConfig() {
+  document.getElementById('config-nome-val').textContent = state.user?.name || '—';
+  document.getElementById('config-disc-val').textContent = state.disciplinas.join(', ') || 'Nenhuma';
+  document.getElementById('config-turmas-val').textContent = `${state.turmas.length} turma${state.turmas.length!==1?'s':''}`;
+}
+
+function editNome() {
+  openModal(`
+    <div class="modal-title">Editar nome</div>
+    <div class="field">
+      <label>Seu nome</label>
+      <input type="text" id="edit-nome-inp" value="${state.user?.name||''}" />
+    </div>
+    <button class="btn btn-primary btn-full" onclick="saveNome()">Salvar</button>
+  `);
+  setTimeout(() => document.getElementById('edit-nome-inp')?.focus(), 100);
+}
+
+function saveNome() {
+  const name = document.getElementById('edit-nome-inp').value.trim();
+  if (!name) return;
+  state.user.name = name;
+  save();
+  renderConfig();
+  renderDashboard();
+  forceCloseModal();
+  showToast('✓ Nome atualizado');
+}
+
+function editDisciplinas() {
+  chips.disciplinas = [...state.disciplinas];
+  openModal(`
+    <div class="modal-title">Disciplinas</div>
+    <div class="chip-input-wrap" id="chips-disciplinas2" onclick="focusChipInput('inp-disciplina2')">
+      <input class="chip-text-input" id="inp-disciplina2" placeholder="Adicionar disciplina..." 
+        onkeydown="chipKeydown(event,'disciplinas','inp-disciplina2')" />
+    </div>
+    <div class="text-sm text-muted mt-8 mb-16">Enter ou vírgula para adicionar</div>
+    <button class="btn btn-primary btn-full" onclick="saveDisciplinas()">Salvar</button>
+  `);
+  // Re-render chips into modal's container
+  setTimeout(() => {
+    const wrap = document.getElementById('chips-disciplinas2');
+    const inp = document.getElementById('inp-disciplina2');
+    if (!wrap || !inp) return;
+    chips.disciplinas.forEach(c => {
+      const chip = document.createElement('span');
+      chip.className = 'chip';
+      chip.innerHTML = `${c}<button class="chip-remove" onclick="removeChip('disciplinas','${c}','inp-disciplina2')">×</button>`;
+      wrap.insertBefore(chip, inp);
+    });
+    inp.focus();
+  }, 100);
+}
+
+function saveDisciplinas() {
+  const val = document.getElementById('inp-disciplina2')?.value.trim();
+  if (val) addChip('disciplinas', val, 'inp-disciplina2');
+  if (!chips.disciplinas.length) { showToast('Adicione pelo menos uma disciplina'); return; }
+  state.disciplinas = [...chips.disciplinas];
+  save();
+  renderConfig();
+  forceCloseModal();
+  showToast('✓ Disciplinas atualizadas');
+}
+
+function editHorarios() {
+  renderHorariosEdit();
+  goTo('horarios');
+}
+
+function renderHorariosEdit() {
+  const el = document.getElementById('horarios-edit-body');
+  el.innerHTML = state.turmas.map((t,ti) => `
+    <div class="schedule-turma open" id="scht2-${t.id}">
+      <div class="schedule-turma-header" onclick="toggleScheduleTurma2('${t.id}')">
+        <div class="schedule-turma-dot" style="background:${t.color}"></div>
+        <div class="schedule-turma-name">${t.name}</div>
+        <div class="schedule-expand-icon">⌄</div>
+      </div>
+      <div class="schedule-turma-body" id="schb2-${t.id}">
+        ${[1,2,3,4,5].map(d => renderDayRowEdit(t, d)).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderDayRowEdit(turma, day) {
+  const subjects = turma.schedule[day] || [];
+  return `
+    <div class="day-row">
+      <div class="day-label">${DAYS[day]}</div>
+      <div class="day-subjects" id="daySubs2-${turma.id}-${day}">
+        ${subjects.map(s => `
+          <span class="day-subject-chip">${s}
+            <button onclick="removeSchSubjEdit('${turma.id}',${day},'${s}')">×</button>
+          </span>`).join('')}
+        <button class="day-add-btn" onclick="openSubjectPickerEdit('${turma.id}',${day})">+ mat.</button>
+      </div>
+    </div>
+  `;
+}
+
+function toggleScheduleTurma2(id) {
+  const el = document.getElementById('scht2-' + id);
+  el.classList.toggle('open');
+}
+
+function openSubjectPickerEdit(turmaId, day) {
+  openModal(`
+    <div class="modal-title">Adicionar disciplina</div>
+    ${state.disciplinas.map(d => {
+      const sel = (state.turmas.find(t=>t.id===turmaId)?.schedule[day]||[]).includes(d);
+      return `<div class="subj-option ${sel?'selected':''}" onclick="toggleSchSubjEdit('${turmaId}',${day},'${d}',this)">${d}</div>`;
+    }).join('')}
+    <button class="btn btn-primary btn-full mt-12" onclick="forceCloseModal()">Confirmar</button>
+  `);
+}
+
+function toggleSchSubjEdit(turmaId, day, subj, el) {
+  const turma = state.turmas.find(t => t.id === turmaId);
+  if (!turma.schedule[day]) turma.schedule[day] = [];
+  const idx = turma.schedule[day].indexOf(subj);
+  if (idx > -1) { turma.schedule[day].splice(idx, 1); el.classList.remove('selected'); }
+  else { turma.schedule[day].push(subj); el.classList.add('selected'); }
+  const rowEl = document.getElementById(`daySubs2-${turmaId}-${day}`);
+  if (rowEl) {
+    rowEl.innerHTML = (turma.schedule[day]||[]).map(s => `
+      <span class="day-subject-chip">${s}<button onclick="removeSchSubjEdit('${turmaId}',${day},'${s}')">×</button></span>`).join('') +
+      `<button class="day-add-btn" onclick="openSubjectPickerEdit('${turmaId}',${day})">+ mat.</button>`;
+  }
+}
+
+function removeSchSubjEdit(turmaId, day, subj) {
+  const turma = state.turmas.find(t => t.id === turmaId);
+  turma.schedule[day] = (turma.schedule[day]||[]).filter(s => s !== subj);
+  const rowEl = document.getElementById(`daySubs2-${turmaId}-${day}`);
+  if (rowEl) {
+    rowEl.innerHTML = (turma.schedule[day]||[]).map(s => `
+      <span class="day-subject-chip">${s}<button onclick="removeSchSubjEdit('${turmaId}',${day},'${s}')">×</button></span>`).join('') +
+      `<button class="day-add-btn" onclick="openSubjectPickerEdit('${turmaId}',${day})">+ mat.</button>`;
+  }
+}
+
+function saveHorarios() {
+  save();
+  showToast('✓ Horários salvos!');
+  goBack();
+}
+
+// ===== DATA EXPORT/IMPORT =====
+function downloadFile(name, content, type) {
+  const blob = new Blob([content], { type });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+}
+
+function exportAll() {
+  const json = JSON.stringify(state, null, 2);
+  downloadFile('diario_backup.json', json, 'application/json');
+  showToast('✓ Backup exportado');
+}
+
+function importAll() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json';
+  input.onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const imported = JSON.parse(ev.target.result);
+        state = imported;
+        save();
+        renderDashboard();
+        renderConfig();
+        showToast('✓ Dados restaurados com sucesso!');
+      } catch(err) {
+        showToast('❌ Arquivo inválido');
+      }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+function confirmClearData() {
+  openModal(`
+    <div class="modal-title" style="color:var(--red)">Apagar todos os dados?</div>
+    <div class="text-sm mb-16">Esta ação é irreversível. Todos os seus dados serão perdidos.</div>
+    <button class="btn btn-danger btn-full mb-8" onclick="clearAllData()">Sim, apagar tudo</button>
+    <button class="btn btn-secondary btn-full" onclick="forceCloseModal()">Cancelar</button>
+  `);
+}
+
+function clearAllData() {
+  try { localStorage.clear(); } catch(e) {} _storage = {};
+  forceCloseModal();
+  showToast('Dados apagados. Recarregando...');
+  setTimeout(() => location.reload(), 1500);
+}
+
+// ===== INIT =====
+load();
+if (state.user && state.disciplinas.length) {
+  renderDashboard();
+  showScreen('dashboard');
+}
+</script>
+</body>
+</html>
